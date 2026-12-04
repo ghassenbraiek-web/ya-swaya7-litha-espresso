@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>litha-espresso-pour — Démo | Litha Coffee Loading</title>
+<meta name="description" content="Loader modal animé : une machine Litha Espresso remplit un verre de café pendant le chargement de votre application.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+<style>
+  :root { --green:#165C2E; --orange:#EC971F; --ink:#0f1717; --paper:#faf7f2; --muted:#5b6565; --card:#fff; --line:#e6e1d8; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#f1ece4; --paper:#0f1515; --muted:#a7b0ae; --card:#172020; --line:#263232; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Poppins, system-ui, sans-serif; background: var(--paper); color: var(--ink); line-height: 1.55; }
+  a { color: var(--orange); }
+  header { background: var(--green); color: #fff; padding: 48px 20px 56px; text-align: center; }
+  header h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 4.5vw, 2.6rem); line-height: 1.15; }
+  header p { margin: 0 auto; max-width: 640px; opacity: .92; }
+  .badge { display:inline-block; background: var(--orange); color:#111; font-weight:600; font-size:.8rem; padding:4px 12px; border-radius:99px; margin-bottom:14px; }
+  main { max-width: 980px; margin: -28px auto 0; padding: 0 16px 60px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 20px; box-shadow: 0 6px 24px rgba(0,0,0,.05); }
+  h2 { margin: 0 0 14px; font-size: 1.25rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 18px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; font-weight: 600; }
+  label.inline { flex-direction: row; align-items: center; gap: 10px; font-weight: 500; }
+  select, input[type=color] { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); min-height: 44px; }
+  input[type=color] { padding: 4px; width: 100%; }
+  input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--green); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  button.run { font: inherit; font-weight: 600; border: 0; border-radius: 99px; padding: 12px 20px; min-height: 44px; cursor: pointer; background: var(--green); color: #fff; }
+  button.run.alt { background: var(--orange); color: #111; }
+  button.run.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+  button.run:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+  pre { background: #0f1717; color: #e9e3d8; padding: 16px; border-radius: 12px; overflow: auto; font-size: .85rem; line-height: 1.5; margin: 0 0 12px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  p code, li code { background: rgba(127,127,127,.15); padding: 1px 6px; border-radius: 6px; }
+  .note { color: var(--muted); font-size: .88rem; }
+  #log { font-family: ui-monospace, Menlo, monospace; font-size: .8rem; color: var(--muted); min-height: 1.4em; margin-top: 12px; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 16px 40px; }
+  ul.features { padding-left: 1.2em; margin: 0; columns: 2 260px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">Nuit de l'Info 2026 · Défi Litha Espresso Chartres</span>
+  <h1>☕ litha-espresso-pour</h1>
+  <p>Faites couler le café, pas les performances ! Un loader modal où une machine Litha Espresso remplit un verre au rythme réel de votre chargement.</p>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="try">
+    <h2 id="try">Essayez-le</h2>
+    <div class="grid">
+      <label>Boisson
+        <select id="drink">
+          <option value="espresso">Espresso</option>
+          <option value="lungo">Café long</option>
+          <option value="cappuccino">Cappuccino</option>
+        </select>
+      </label>
+      <label>Thème
+        <select id="theme">
+          <option value="auto">Auto (système)</option>
+          <option value="light">Clair</option>
+          <option value="dark">Sombre</option>
+        </select>
+      </label>
+      <label>Langue
+        <select id="locale">
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label>Animations
+        <select id="motion">
+          <option value="auto">Selon le système (prefers-reduced-motion)</option>
+          <option value="always">Toujours réduites</option>
+          <option value="never">Toujours complètes</option>
+        </select>
+      </label>
+      <label>Couleur principale <input type="color" id="primary" value="#165C2E"></label>
+      <label>Couleur d'accent <input type="color" id="accent" value="#EC971F"></label>
+      <label class="inline"><input type="checkbox" id="evolution" checked> Évolution de la machine (1905 → aujourd’hui)</label>
+      <label class="inline"><input type="checkbox" id="messages" checked> Messages humoristiques</label>
+      <label class="inline"><input type="checkbox" id="sound"> Son (bouton 🔇/🔊 dans la modale)</label>
+      <label class="inline"><input type="checkbox" id="autoClose" checked> Fermeture automatique</label>
+    </div>
+
+    <div class="actions">
+      <button class="run" id="btn-indet">⏳ Durée inconnue (5 s)</button>
+      <button class="run alt" id="btn-progress">📊 Progression réelle 0 → 100 %</button>
+      <button class="run ghost" id="btn-wrap">🧩 CoffeeLoader.wrap([…promesses])</button>
+    </div>
+    <p id="log" role="status" aria-live="polite"></p>
+    <p class="note">Le chargement est simulé pour la démo. Dans votre application, appelez <code>setProgress()</code> avec la vraie progression (upload, téléchargement, étapes d'initialisation…).</p>
+  </section>
+
+  <section class="card" aria-labelledby="install">
+    <h2 id="install">Installation</h2>
+    <pre><code>npm install litha-espresso-pour</code></pre>
+    <p>Ou sans bundler, via CDN :</p>
+    <pre><code>&lt;script src="https://unpkg.com/litha-espresso-pour"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const loader = new LithaEspressoPour.CoffeeLoader();
+&lt;/script&gt;</code></pre>
+  </section>
+
+  <section class="card" aria-labelledby="usage">
+    <h2 id="usage">Utilisation</h2>
+    <pre><code>import { CoffeeLoader } from 'litha-espresso-pour';
+
+const loader = new CoffeeLoader({ drink: 'cappuccino' });
+
+// 1) Durée inconnue
+loader.show();
+await chargerDonnees();
+await loader.complete();   // le verre se termine, la vapeur monte, la modale se ferme
+
+// 2) Progression réelle
+loader.show({ progress: 0 });
+upload.onprogress = (e) =&gt; loader.setProgress(e.loaded / e.total * 100);
+upload.onload = () =&gt; loader.complete();
+
+// 3) En une ligne
+const [users, posts] = await CoffeeLoader.wrap([fetchUsers(), fetchPosts()]);</code></pre>
+    <p>Adaptateurs inclus : <code>litha-espresso-pour/react</code> et <code>litha-espresso-pour/vue</code>. Pour Angular, Svelte ou autre, le cœur vanilla JS fonctionne directement.</p>
+  </section>
+
+  <section class="card" aria-labelledby="feat">
+    <h2 id="feat">Fonctionnalités</h2>
+    <ul class="features">
+      <li>Machine aux couleurs Litha, écoulement et remplissage animés (SVG + CSS)</li>
+      <li><strong>Évolution du café</strong> : la machine se transforme au fil du chargement — chaudière à vapeur 1905, pompe rétro 1961, domestique 2003, puis Litha d’aujourd’hui</li>
+      <li>Mode indéterminé et progression réelle 0–100 %</li>
+      <li>Espresso, café long, cappuccino (mousse de lait)</li>
+      <li>Vapeur quand le café est prêt</li>
+      <li>Messages humoristiques FR / EN, personnalisables</li>
+      <li>Couleurs, textes et thème clair/sombre personnalisables</li>
+      <li>Son généré (Web Audio), désactivé par défaut</li>
+      <li>Accessible : <code>role="dialog"</code>, focus piégé et restauré, <code>role="progressbar"</code>, annonces lecteurs d'écran, arrière-plan <code>inert</code></li>
+      <li>Respecte <code>prefers-reduced-motion</code></li>
+      <li>Responsive, zéro dépendance, ~8 kB gzip</li>
+      <li>ESM, CommonJS, script CDN, types TypeScript</li>
+      <li>Adaptateurs React et Vue, tests automatisés</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  Projet réalisé pour la Nuit de l'Info 2026 — défi proposé par Litha Espresso Chartres. Licence MIT.
+</footer>
+
+<script type="module">
+  import { CoffeeLoader } from './litha-espresso-pour.js';
+
+  const $ = (id) => document.getElementById(id);
+  const log = (t) => { $('log').textContent = t; };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function options() {
+    return {
+      drink: $('drink').value,
+      evolution: $('evolution').checked,
+      theme: $('theme').value,
+      locale: $('locale').value,
+      reducedMotion: $('motion').value,
+      messages: $('messages').checked,
+      sound: $('sound').checked,
+      soundToggle: $('sound').checked,
+      autoClose: $('autoClose').checked,
+      colors: { primary: $('primary').value, accent: $('accent').value },
+    };
+  }
+
+  $('btn-indet').addEventListener('click', async () => {
+    const loader = new CoffeeLoader(options());
+    loader.show();
+    log('show() — mode indéterminé…');
+    await sleep(5000);
+    await loader.complete();
+    loader.destroy();
+    log('complete() — café servi ✔');
+  });
+
+  $('btn-progress').addEventListener('click', async () => {
+    const loader = new CoffeeLoader(options());
+    loader.on('progress', (p) => log(`setProgress(${Math.round(p)})`));
+    loader.show({ progress: 0 });
+    let p = 0;
+    while (p < 100) {
+      await sleep(180 + Math.random() * 260);
+      p = Math.min(100, p + 3 + Math.random() * 9);
+      loader.setProgress(p);
+    }
+    await loader.complete();
+    loader.destroy();
+    log('Chargement terminé ✔');
+  });
+
+  $('btn-wrap').addEventListener('click', async () => {
+    const tasks = Array.from({ length: 6 }, (_, i) => sleep(600 + Math.random() * 3500).then(() => `ressource ${i + 1}`));
+    const result = await CoffeeLoader.wrap(tasks, options());
+    log(`wrap() a résolu : ${result.length} ressources chargées ✔`);
+  });
+</script>
+</body>
+</html>
